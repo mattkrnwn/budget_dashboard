@@ -4,9 +4,10 @@ import { Category } from '@/lib/types';
 
 const VALID_CATEGORIES: Category[] = ['food', 'transport', 'entertainment', 'shopping', 'bills', 'health', 'other'];
 
-const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-});
+// Only initialize OpenAI if API key is available
+const openai = process.env.OPENAI_API_KEY 
+    ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+    : null;
 
 // Brand/keyword database for fast matching (performance optimization)
 const BRAND_MAPPINGS: Record<string, Category> = {
@@ -40,6 +41,11 @@ const BRAND_MAPPINGS: Record<string, Category> = {
 };
 
 async function classifyWithOpenAI(description: string): Promise<Category | null> {
+    // Skip if OpenAI is not configured
+    if (!openai) {
+        return null;
+    }
+    
     try {
         const response = await openai.chat.completions.create({
             model: 'gpt-3.5-turbo',
